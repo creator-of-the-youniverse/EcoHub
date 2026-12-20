@@ -310,7 +310,7 @@ async function startServer() {
     next();
   });
 
-  // 1. Health & Topology Endpoint for creatoroftheyouniverse.itsyouonline.com
+  // 1. Health & Topology Endpoint for ecoverse.itsyouonline.com
   app.get('/api/ecosystem/health', (_req, res) => {
     const nodes = Array.from(liveYouniverseRegistry.values()).filter((n) => n.status === 'active');
     const homeverseCount = nodes.filter((n) => n.isHomeverse).length;
@@ -319,7 +319,7 @@ async function startServer() {
     res.json({
       status: 'operational',
       databaseDriver: '@neondatabase/serverless (NEON ONLY — ZERO ORM)',
-      hubDomain: 'creatoroftheyouniverse.itsyouonline.com',
+      hubDomain: 'ecoverse.itsyouonline.com',
       parentDomain: 'itsyouonline.com',
       upstreamApiUrl: runtimeConfig.upstreamApiUrl,
       booksOsUrl: runtimeConfig.booksOsUrl,
@@ -356,7 +356,7 @@ async function startServer() {
     });
   });
 
-  // 2. Canonical Field-by-Field Mapping Specification (Neon Serverless SQL -> Creator Hub)
+  // 2. Canonical Field-by-Field Mapping Specification (Neon Serverless SQL -> Ecoverse Hub)
   app.get('/api/ecosystem/schema-mapping', (_req, res) => {
     res.json({
       mappings: [
@@ -617,7 +617,7 @@ async function startServer() {
     );
 
     res.json({
-      hub: 'creatoroftheyouniverse.itsyouonline.com',
+      hub: 'ecoverse.itsyouonline.com',
       databaseArchitecture: 'NEON_ONLY_SERVERLESS_POSTGRES',
       generatedAt: new Date().toISOString(),
       totalTrackedSubdomains: youniverses.length,

@@ -956,7 +956,7 @@ export default function App() {
     }
   };
 
-  // In-House Admin Override: Broadcast official Multiverse notification
+  // In-House Admin Override: Broadcast official Ecoverse notification
   const handleAdminBroadcastAlert = async (payload: {
     eventType: NotificationEventType;
     title: string;
@@ -995,7 +995,7 @@ export default function App() {
           and restart the dev server. Live auth and Firestore are disabled until then.
         </div>
       )}
-      {/* Strict 3-Zone Top Bar Contract (Pure Public Multiverse Navigation) */}
+      {/* Strict 3-Zone Top Bar Contract (Pure Public Ecoverse Navigation) */}
       <header className="flex items-center justify-between gap-8 px-6 py-4 border-b border-slate-800/90 bg-[#090d16]/95 sticky top-0 z-30">
         <a
           href="#overview"
@@ -1005,7 +1005,7 @@ export default function App() {
           }}
           className="text-base font-bold tracking-tight text-white whitespace-nowrap shrink-0"
         >
-          creatoroftheyouniverse.itsyouonline.com
+          ecoverse.itsyouonline.com
         </a>
 
         <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-400">
@@ -1018,7 +1018,7 @@ export default function App() {
                 : 'border-transparent'
             }`}
           >
-            Multiverse Map & Overview
+            Ecoverse Map & Overview
           </button>
           <button
             type="button"
@@ -1306,13 +1306,13 @@ export default function App() {
 
       {/* Main Content Container */}
       <main className="flex-1 max-w-[1400px] w-full mx-auto px-6 py-6 space-y-6">
-        {/* Full-Width 5-Column Live Multiverse & Homeverse KPI Strip */}
+        {/* Full-Width 5-Column Live Ecoverse & Homeverse KPI Strip */}
         <section
           aria-label="Ecosystem Real-Time Metrics"
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4"
         >
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/60">
-            <div className="text-xs text-slate-400">Real-Time Multiverse Users</div>
+            <div className="text-xs text-slate-400">Real-Time Ecoverse Users</div>
             <div className="text-2xl font-mono font-semibold text-emerald-400 tabular-nums mt-1">
               {ecosystemMetrics.totalConcurrentUsers.toLocaleString()}
             </div>
@@ -1362,7 +1362,7 @@ export default function App() {
           </div>
         </section>
 
-        {/* PUBLIC VIEW 1: Multiverse Overview & Interactive Geographic Map */}
+        {/* PUBLIC VIEW 1: Ecoverse Overview & Interactive Geographic Map */}
         {activeSection === 'overview' && (
           <div className="space-y-6">
             <InteractiveWorldMap
@@ -1505,10 +1505,10 @@ export default function App() {
         <div className="max-w-[1400px] mx-auto flex flex-wrap items-center justify-between gap-4 text-xs text-slate-400">
           <div>
             <span className="font-semibold text-slate-200">
-              ItsYouOnline Multiverse Public Hub
+              ItsYouOnline Ecoverse Public Hub
             </span>
             <span className="mx-2 text-slate-600">·</span>
-            <span className="font-mono">creatoroftheyouniverse.itsyouonline.com</span>
+            <span className="font-mono">ecoverse.itsyouonline.com</span>
           </div>
           <div className="flex flex-wrap items-center gap-4">
             <a

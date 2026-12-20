@@ -76,7 +76,7 @@ Use ONLY Neon Serverless PostgreSQL (@neondatabase/serverless) with raw paramete
   import { neon } from '@neondatabase/serverless';
   export const sql = neon(process.env.DATABASE_URL!);
 
-You are building in the itsyouonline.com (Portals OS v2.0) repository. Implement the Homeverse + Purchased Satellite Subdomain Neon SQL schema and webhook emitter connecting itsyouonline.com to https://creatoroftheyouniverse.itsyouonline.com:
+You are building in the itsyouonline.com (Portals OS v2.0) repository. Implement the Homeverse + Purchased Satellite Subdomain Neon SQL schema and webhook emitter connecting itsyouonline.com to https://ecoverse.itsyouonline.com:
 
 1. HOMEVERSE ARCHITECTURE IN NEON POSTGRESQL (sql/001_neon_schema.sql):
    - Every person gets ONE free initial subdomain Youniverse called their Homeverse (is_homeverse = TRUE, tier = 'FREE', parent_homeverse_handle = NULL).
@@ -84,19 +84,19 @@ You are building in the itsyouonline.com (Portals OS v2.0) repository. Implement
    - Enforce max 1 free Homeverse per owner with:
      CREATE UNIQUE INDEX IF NOT EXISTS uniq_one_free_homeverse_per_user ON youniverses(owner_id) WHERE is_homeverse = TRUE;
 
-2. NEON SQL WEBHOOK EMITTER & BATCH EXPORT (src/server/services/creatorHubBridge.ts):
+2. NEON SQL WEBHOOK EMITTER & BATCH EXPORT (src/server/services/ecoverseHubBridge.ts):
    - On single claim/update, POST normalized payload (including isHomeverse & parentHomeverseHandle) to:
-     https://creatoroftheyouniverse.itsyouonline.com/api/ecosystem/webhook/neon-sync
+     https://ecoverse.itsyouonline.com/api/ecosystem/webhook/neon-sync
    - For full subdomain sync, POST all live *.itsyouonline.com rows to:
-     https://creatoroftheyouniverse.itsyouonline.com/api/ecosystem/webhook/batch-sync
-   - Also expose GET /api/ecosystem/export-subdomains returning { youniverses: [...] } so Creator Hub can pull live subdomains on demand.`,
+     https://ecoverse.itsyouonline.com/api/ecosystem/webhook/batch-sync
+   - Also expose GET /api/ecosystem/export-subdomains returning { youniverses: [...] } so Ecoverse Hub can pull live subdomains on demand.`,
 
   booksOsApi: `CRITICAL ARCHITECTURAL RULE: DO NOT USE PRISMA OR ANY ORM.
 Use ONLY Neon Serverless PostgreSQL (@neondatabase/serverless) with raw parameterized SQL tagged-template queries:
   import { neon } from '@neondatabase/serverless';
   export const sql = neon(process.env.DATABASE_URL!);
 
-You are building in the books.itsyouonline.com (Books OS — The Younique Archives) repository. Create the Neon SQL table, REST API, and webhook emitter that links Books OS (14 Towers, 420 Shelves, 4,200 Books) to both itsyouonline.com and https://creatoroftheyouniverse.itsyouonline.com:
+You are building in the books.itsyouonline.com (Books OS — The Younique Archives) repository. Create the Neon SQL table, REST API, and webhook emitter that links Books OS (14 Towers, 420 Shelves, 4,200 Books) to both itsyouonline.com and https://ecoverse.itsyouonline.com:
 
 1. NEON SQL TABLE (books_shelves):
    CREATE TABLE IF NOT EXISTS books_shelves (
@@ -114,16 +114,16 @@ You are building in the books.itsyouonline.com (Books OS — The Younique Archiv
 
 2. EMIT REAL-TIME WEBHOOK TO CREATOR HUB:
    - Whenever POST /api/books-os/commit-shelf succeeds, POST to:
-     https://creatoroftheyouniverse.itsyouonline.com/api/ecosystem/webhook/books-sync
+     https://ecoverse.itsyouonline.com/api/ecosystem/webhook/books-sync
      with { handle, tower, shelf, bookSlot, committedShelvesCount, summaryTitle }.`,
 
-  portalsDesktop: `You are building in the itsyouonline.com (Portals OS v2.0 Frontend) repository. Integrate https://creatoroftheyouniverse.itsyouonline.com directly into Portals OS:
+  portalsDesktop: `You are building in the itsyouonline.com (Portals OS v2.0 Frontend) repository. Integrate https://ecoverse.itsyouonline.com directly into Portals OS:
 
 1. @ LINE GATEWAY & START MENU:
-   - Resolve "@creator" or "@creatoroftheyouniverse" to https://creatoroftheyouniverse.itsyouonline.com and register "Youniverse Command Hub" in the Start Menu.
+   - Resolve "@creator" or "@creatoroftheyouniverse" to the Creator's own Homeverse, and resolve "@ecoverse" to https://ecoverse.itsyouonline.com (Ecoverse Hub) — register "Ecoverse Command Hub" in the Start Menu.
 
 2. POSTMESSAGE TELEMETRY BRIDGE (BrowserWindowApp.tsx):
-   - When loading creatoroftheyouniverse.itsyouonline.com inside Portals OS, post either PORTALS_OS_TELEMETRY_SYNC (single Homeverse/subdomain) or PORTALS_OS_BATCH_SYNC (user's Homeverse + all purchased satellite subdomains):
+   - When loading ecoverse.itsyouonline.com inside Portals OS, post either PORTALS_OS_TELEMETRY_SYNC (single Homeverse/subdomain) or PORTALS_OS_BATCH_SYNC (user's Homeverse + all purchased satellite subdomains):
      iframeRef.current?.contentWindow?.postMessage({
        type: 'PORTALS_OS_TELEMETRY_SYNC',
        payload: {
@@ -949,12 +949,12 @@ export const IntegrationBridgePanel: React.FC<IntegrationBridgePanelProps> = ({
         </section>
       </div>
 
-      {/* Field-by-Field Mapping Table: Neon Serverless SQL -> Creator Hub Fields */}
+      {/* Field-by-Field Mapping Table: Neon Serverless SQL -> Ecoverse Hub Fields */}
       <section className="border border-slate-800 bg-slate-900/60 rounded-xl overflow-hidden">
         <div className="px-6 py-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-4">
           <div>
             <h3 className="text-base font-semibold text-slate-100">
-              Field-by-Field Data Resolution Matrix (Neon Serverless SQL → Creator Hub)
+              Field-by-Field Data Resolution Matrix (Neon Serverless SQL → Ecoverse Hub)
             </h3>
             <p className="text-xs text-slate-400 mt-0.5">
               Exact Neon SQL queries mapping Homeverse hubs, purchased subdomains, and telemetry from itsyouonline.com
@@ -971,7 +971,7 @@ export const IntegrationBridgePanel: React.FC<IntegrationBridgePanelProps> = ({
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-slate-800 bg-slate-950/50 text-[11px] font-medium text-slate-400">
-                <th className="py-3 px-4">Creator Hub Field</th>
+                <th className="py-3 px-4">Ecoverse Hub Field</th>
                 <th className="py-3 px-4">Neon Serverless SQL Query (@neondatabase/serverless)</th>
                 <th className="py-3 px-4">Real-Time Resolution & Transformation Rule</th>
               </tr>

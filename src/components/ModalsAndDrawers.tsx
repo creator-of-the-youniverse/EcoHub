@@ -220,12 +220,12 @@ export const YouniverseInspectModal: React.FC<YouniverseInspectModalProps> = ({
           </div>
         </div>
 
-        {/* Public Multiverse Node Profile */}
+        {/* Public Ecoverse Node Profile */}
         <div className="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
           <div className="p-4 rounded-lg border border-slate-800 bg-slate-950/60">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs mb-1.5">
               <span className="text-slate-400">
-                Public Multiverse Profile ({youniverse.city}, {youniverse.region})
+                Public Ecoverse Profile ({youniverse.city}, {youniverse.region})
               </span>
               <span
                 className={`font-mono font-semibold ${
@@ -470,7 +470,7 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
             <div className="font-semibold text-white mb-1">
               Dashboard Admin vs. Portals OS (BOH)
             </div>
-            This login unlocks <span className="text-amber-300 font-medium">in-house dashboard controls</span> on <span className="font-mono">creatoroftheyouniverse.itsyouonline.com</span> (Node Overrides, RBAC Roles, and Neon DB Feed Bridge) that are hidden from the general public. Individual Youniverse owners log into <span className="text-sky-400 font-medium">Portals OS (Back of House)</span> at <span className="font-mono">itsyouonline.com</span>.
+            This login unlocks <span className="text-amber-300 font-medium">in-house dashboard controls</span> on <span className="font-mono">ecoverse.itsyouonline.com</span> (Node Overrides, RBAC Roles, and Neon DB Feed Bridge) that are hidden from the general public. Individual Youniverse owners log into <span className="text-sky-400 font-medium">Portals OS (Back of House)</span> at <span className="font-mono">itsyouonline.com</span>.
           </div>
 
           {isAdminPortalUnlocked ? (
@@ -596,7 +596,7 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({
             <div className="flex items-center gap-2">
               <Bell className="w-4 h-4 text-sky-400" />
               <h3 className="text-sm font-semibold text-white">
-                Multiverse Real-Time Activity Stream
+                Ecoverse Real-Time Activity Stream
               </h3>
             </div>
             <button
@@ -674,7 +674,7 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({
         </div>
 
         <div className="p-4 border-t border-slate-800 bg-slate-950/80 text-[11px] text-slate-400 font-mono text-center">
-          Live Multiverse Feed · creatoroftheyouniverse.itsyouonline.com
+          Live Ecoverse Feed · ecoverse.itsyouonline.com
         </div>
       </div>
     </div>

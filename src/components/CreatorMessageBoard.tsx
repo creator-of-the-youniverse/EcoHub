@@ -798,7 +798,7 @@ export const CreatorMessageBoard: React.FC<CreatorMessageBoardProps> = ({
                     {msg.creatorReply && (
                       <div className="mt-4 p-3.5 rounded-lg border border-sky-500/30 bg-sky-950/20">
                         <div className="text-[11px] font-mono text-sky-400 mb-1">
-                          Official Response · Creator of the Youniverse (creatoroftheyouniverse.itsyouonline.com)
+                          Official Response · Creator of the Youniverse (ecoverse.itsyouonline.com)
                         </div>
                         <p className="text-xs text-slate-200 leading-relaxed">{msg.creatorReply}</p>
                       </div>

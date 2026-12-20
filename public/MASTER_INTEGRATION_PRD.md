@@ -1,12 +1,12 @@
 # MASTER INTEGRATION & API CREATION PRD (NEON-ONLY + HOMEVERSE EDITION)
-## Building & Connecting `itsyouonline.com` (Portals OS v2.0), `books.itsyouonline.com` (Books OS), and `creatoroftheyouniverse.itsyouonline.com` in Antigravity
+## Building & Connecting `itsyouonline.com` (Portals OS v2.0), `books.itsyouonline.com` (Books OS), and `ecoverse.itsyouonline.com` in Antigravity
 
 > **CRITICAL ARCHITECTURAL MANDATE:**  
 > **NO PRISMA. ZERO ORM.**  
 > All persistence across `itsyouonline.com` and `books.itsyouonline.com` uses **Neon Serverless PostgreSQL (`@neondatabase/serverless`)** with direct parameterized SQL tagged-template queries (`const sql = neon(process.env.DATABASE_URL!)`).
 
 **Document Version:** 4.0 (Neon-Only + Homeverse Hub Hierarchy Blueprint)  
-**Primary Hub Domain:** `creatoroftheyouniverse.itsyouonline.com`  
+**Primary Hub Domain:** `ecoverse.itsyouonline.com`  
 **Core Parent OS Domain:** `itsyouonline.com` (Portals OS v2.0)  
 **Long-Term Memory Domain:** `books.itsyouonline.com` (Books OS — 14 Towers / 420 Shelves / 4,200 Books)  
 **Tracked Subdomain Scope:** Every live `*.itsyouonline.com` subdomain (Free Homeverse Hubs + Purchased Satellite Youniverses)
@@ -17,7 +17,7 @@
 
 Every person joining `itsyouonline.com` receives **one free initial subdomain Youniverse called their `Homeverse`** (`is_homeverse = TRUE`, `tier = 'FREE'`, `parent_homeverse_handle = NULL`):
 
-- **Homeverse = Primary Hub & Main Tracking Node**: Each individual's free initial `@handle.itsyouonline.com` anchors their sovereign identity in Neon DB and on `creatoroftheyouniverse.itsyouonline.com`.
+- **Homeverse = Primary Hub & Main Tracking Node**: Each individual's free initial `@handle.itsyouonline.com` anchors their sovereign identity in Neon DB and on `ecoverse.itsyouonline.com`.
 - **Purchased Satellite Subdomain Youniverses**: Every additional subdomain Youniverse purchased by that person (`is_homeverse = FALSE`, `tier IN ('PAID', 'ENTERPRISE')`, `parent_homeverse_handle = '<owner-homeverse-handle>'`) is automatically tracked inside and from their Homeverse hub.
 - **Database-Level Guarantee**: A PostgreSQL partial unique index (`uniq_one_free_homeverse_per_user`) guarantees at most one free Homeverse per `owner_id`, while a `CHECK` constraint ensures Homeverses never point to another parent.
 
@@ -25,8 +25,8 @@ Every person joining `itsyouonline.com` receives **one free initial subdomain Yo
 ┌──────────────────────────────────────────────────────────────────────────────────────┐
 │            ITSYOUONLINE.COM NEON-ONLY + HOMEVERSE HUB TOPOLOGY                       │
 ├─────────────────────────────┬──────────────────────────┬─────────────────────────────┤
-│   itsyouonline.com          │  books.itsyouonline.com  │ creatoroftheyouniverse.     │
-│   (Portals OS v2.0)         │  (Books OS Vault)        │ itsyouonline.com (Hub)      │
+│   itsyouonline.com          │  books.itsyouonline.com  │ ecoverse.itsyouonline.com   │
+│   (Portals OS v2.0)         │  (Books OS Vault)        │ (Ecoverse Hub)              │
 ├─────────────────────────────┼──────────────────────────┼─────────────────────────────┤
 │ • 1 Free Homeverse / person │ • 14 Towers              │ • Live Map (Globe & List)   │
 │   (is_homeverse = TRUE)     │ • 420 Weekly Shelves     │ • Homeverse → Satellite     │
@@ -51,9 +51,9 @@ Every person joining `itsyouonline.com` receives **one free initial subdomain Yo
 
 ---
 
-## 2. Exact Field-by-Field Data Contract (Neon SQL $\rightarrow$ Creator Hub)
+## 2. Exact Field-by-Field Data Contract (Neon SQL $\rightarrow$ Ecoverse Hub)
 
-| Hub Field (`creatoroftheyouniverse`) | Source System | Neon SQL Table & Column (`@neondatabase/serverless`) | Resolution & Calculation Rule |
+| Ecoverse Hub Field (`ecoverse`) | Source System | Neon SQL Table & Column (`@neondatabase/serverless`) | Resolution & Calculation Rule |
 | :--- | :--- | :--- | :--- |
 | `handle` | `itsyouonline.com` | `youniverses.handle` | Normalized lowercase string (`alice` $\rightarrow$ `alice.itsyouonline.com`). |
 | `isHomeverse` | `itsyouonline.com` | `youniverses.is_homeverse` | `TRUE` for the user's 1 free initial Homeverse hub; `FALSE` for purchased satellite subdomains or core system nodes. |
@@ -208,7 +208,7 @@ export const sql = neon(process.env.DATABASE_URL);
 ### 2. Claiming a Free Homeverse vs. Purchasing a Linked Satellite Subdomain (`src/server/services/homeverseService.ts`)
 ```typescript
 import { sql } from '../db/neon';
-import { syncYouniverseToCreatorHub } from './creatorHubBridge';
+import { syncYouniverseToCreatorHub } from './ecoverseHubBridge';
 
 export async function claimSubdomainYouniverse(params: {
   ownerId: string;
@@ -258,12 +258,12 @@ export async function claimSubdomainYouniverse(params: {
 }
 ```
 
-### 3. Single & Bulk Subdomain Sync to `creatoroftheyouniverse.itsyouonline.com` (`src/server/services/creatorHubBridge.ts`)
+### 3. Single & Bulk Subdomain Sync to `ecoverse.itsyouonline.com` (`src/server/services/ecoverseHubBridge.ts`)
 ```typescript
 import { sql } from '../db/neon';
 
-const CREATOR_HUB_URL =
-  process.env.CREATOR_HUB_URL || 'https://creatoroftheyouniverse.itsyouonline.com';
+const ECOVERSE_HUB_URL =
+  process.env.ECOVERSE_HUB_URL || 'https://ecoverse.itsyouonline.com';
 
 export async function querySubdomainsSnapshot(youniverseId?: string) {
   return sql`
@@ -319,7 +319,7 @@ export async function syncYouniverseToCreatorHub(
   if (!rows.length) return;
   const row = rows[0];
 
-  await fetch(`${CREATOR_HUB_URL}/api/ecosystem/webhook/neon-sync`, {
+  await fetch(`${ECOVERSE_HUB_URL}/api/ecosystem/webhook/neon-sync`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -352,10 +352,10 @@ export async function syncYouniverseToCreatorHub(
   });
 }
 
-// Expose GET /api/ecosystem/export-subdomains in itsyouonline.com so Creator Hub can pull all *.itsyouonline.com nodes on demand
+// Expose GET /api/ecosystem/export-subdomains in itsyouonline.com so Ecoverse Hub can pull all *.itsyouonline.com nodes on demand
 export async function pushFullSubdomainBatchToCreatorHub() {
   const rows = await querySubdomainsSnapshot();
-  await fetch(`${CREATOR_HUB_URL}/api/ecosystem/webhook/batch-sync`, {
+  await fetch(`${ECOVERSE_HUB_URL}/api/ecosystem/webhook/batch-sync`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -394,4 +394,4 @@ export async function pushFullSubdomainBatchToCreatorHub() {
 
 ## 5. Part C — Books OS API (`books.itsyouonline.com`) with Neon DB
 
-Books OS (`books.itsyouonline.com`) uses `@neondatabase/serverless` to manage the **14 Towers, 420 Shelves, and 4,200 Books** and pushes commits directly to `POST https://creatoroftheyouniverse.itsyouonline.com/api/ecosystem/webhook/books-sync` with `{ handle, tower, shelf, bookSlot, committedShelvesCount, summaryTitle }`.
+Books OS (`books.itsyouonline.com`) uses `@neondatabase/serverless` to manage the **14 Towers, 420 Shelves, and 4,200 Books** and pushes commits directly to `POST https://ecoverse.itsyouonline.com/api/ecosystem/webhook/books-sync` with `{ handle, tower, shelf, bookSlot, committedShelvesCount, summaryTitle }`.

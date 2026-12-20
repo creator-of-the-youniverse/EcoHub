@@ -236,7 +236,7 @@ export const InHouseAdminPortal: React.FC<InHouseAdminPortalProps> = ({
       setAlertTitle('');
       setAlertDetail('');
       setStatusMessage(
-        'Official Multiverse Admin Dispatch broadcasted live to all public dashboard visitors.'
+        'Official Ecoverse Admin Dispatch broadcasted live to all public dashboard visitors.'
       );
     } catch (err) {
       setStatusMessage(
@@ -255,11 +255,11 @@ export const InHouseAdminPortal: React.FC<InHouseAdminPortalProps> = ({
             <div className="flex items-center gap-2">
               <Sliders className="w-4 h-4 text-amber-400" />
               <h2 className="text-base font-semibold text-white">
-                In-House Dashboard Admin Portal (Multiverse & Homeverse Overrides)
+                In-House Dashboard Admin Portal (Ecoverse & Homeverse Overrides)
               </h2>
             </div>
             <p className="text-xs text-slate-300 mt-1 max-w-3xl leading-relaxed">
-              Strictly for <span className="text-amber-300 font-semibold">in-house dashboard administration</span> on <span className="font-mono text-slate-100">creatoroftheyouniverse.itsyouonline.com</span> — adjust any synced subdomain&apos;s Homeverse linkage, metrics, tier, squad, or placement without needing to be that Youniverse&apos;s owner. Owners always operate inside <span className="font-semibold text-sky-400">Portals OS (BOH)</span>.
+              Strictly for <span className="text-amber-300 font-semibold">in-house dashboard administration</span> on <span className="font-mono text-slate-100">ecoverse.itsyouonline.com</span> — adjust any synced subdomain&apos;s Homeverse linkage, metrics, tier, squad, or placement without needing to be that Youniverse&apos;s owner. Owners always operate inside <span className="font-semibold text-sky-400">Portals OS (BOH)</span>.
             </p>
           </div>
 
@@ -634,11 +634,11 @@ export const InHouseAdminPortal: React.FC<InHouseAdminPortalProps> = ({
           )}
         </section>
 
-        {/* Right 3 Columns: Broadcast Official Multiverse Alert */}
+        {/* Right 3 Columns: Broadcast Official Ecoverse Alert */}
         <section className="lg:col-span-3 border border-slate-800 bg-slate-900/60 rounded-xl p-6">
           <div className="flex items-center justify-between gap-2 mb-1">
             <h3 className="text-base font-semibold text-white">
-              Multiverse Alert Dispatch
+              Ecoverse Alert Dispatch
             </h3>
             <Megaphone className="w-4 h-4 text-sky-400" />
           </div>
@@ -658,7 +658,7 @@ export const InHouseAdminPortal: React.FC<InHouseAdminPortalProps> = ({
                 }
                 className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white"
               >
-                <option value="MILESTONE">Multiverse Milestone</option>
+                <option value="MILESTONE">Ecoverse Milestone</option>
                 <option value="AGENT_DISPATCH">Nexus Squad Dispatch</option>
                 <option value="CLAIM">Featured Realm Spotlight</option>
                 <option value="MESSAGE">Creator Announcement</option>
