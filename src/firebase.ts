@@ -1,12 +1,20 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth';
 import { getFirestore, doc, getDocFromServer } from 'firebase/firestore';
-import firebaseConfig from '../firebase-applet-config.json';
+import { firebaseConfig, isFirebaseConfigured } from './firebaseConfig';
 
-const app = initializeApp(firebaseConfig);
+// Firebase still needs a syntactically valid object to initialize when env vars are
+// missing, so a misconfigured deploy shows the app shell plus a config banner
+// instead of a blank white screen.
+const app = initializeApp(
+  isFirebaseConfigured
+    ? firebaseConfig
+    : { ...firebaseConfig, apiKey: firebaseConfig.apiKey || 'unconfigured', projectId: firebaseConfig.projectId || 'unconfigured' }
+);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
+export { isFirebaseConfigured };
 
 export enum OperationType {
   CREATE = 'create',

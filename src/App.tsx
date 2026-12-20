@@ -36,6 +36,7 @@ import {
   testFirestoreConnection,
   handleFirestoreError,
   OperationType,
+  isFirebaseConfigured,
 } from './firebase';
 import {
   YouniverseRecord,
@@ -986,6 +987,14 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#090d16] text-slate-100 flex flex-col">
+      {!isFirebaseConfigured && (
+        <div className="bg-amber-950/80 border-b border-amber-500/40 px-6 py-2 text-xs text-amber-200">
+          Firebase is not configured: set the VITE_FIREBASE_* variables in
+          <code className="mx-1 rounded bg-amber-900/60 px-1">.env.local</code>
+          (see <code className="mx-1 rounded bg-amber-900/60 px-1">.env.example</code>)
+          and restart the dev server. Live auth and Firestore are disabled until then.
+        </div>
+      )}
       {/* Strict 3-Zone Top Bar Contract (Pure Public Multiverse Navigation) */}
       <header className="flex items-center justify-between gap-8 px-6 py-4 border-b border-slate-800/90 bg-[#090d16]/95 sticky top-0 z-30">
         <a

@@ -6,3 +6,6 @@ coverage/
 *.log
 .env*
 !.env.example
+# Local Firebase config (contains a real API key) — commit the .example instead
+firebase-applet-config.json
+.env.local
