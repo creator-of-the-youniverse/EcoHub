@@ -1,0 +1,522 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Hardened Global Helpers
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'itsyouonlinedotcom@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (
+          exists(/databases/$(database)/documents/user_roles/$(request.auth.uid)) &&
+          get(/databases/$(database)/documents/user_roles/$(request.auth.uid)).data.role == 'Admin' &&
+          get(/databases/$(database)/documents/user_roles/$(request.auth.uid)).data.status == 'active'
+        )
+      );
+    }
+
+    function isCreatorRole() {
+      return isVerified() && (
+        isAdmin() ||
+        (
+          exists(/databases/$(database)/documents/user_roles/$(request.auth.uid)) &&
+          get(/databases/$(database)/documents/user_roles/$(request.auth.uid)).data.role in ['Creator', 'Admin'] &&
+          get(/databases/$(database)/documents/user_roles/$(request.auth.uid)).data.status == 'active'
+        )
+      );
+    }
+
+    // Validation Blueprint: Youniverse (includes Homeverse hub & purchased satellite parentHomeverseHandle)
+    function isValidYouniverse(data) {
+      return data.keys().hasAll([
+        'handle', 'displayName', 'domain', 'kind', 'tier', 'isHomeverse', 'parentHomeverseHandle',
+        'squad', 'monetizationStage', 'region', 'city', 'lat', 'lng', 'bio',
+        'activeUsers', 'weaverWidgetsCount', 'booksShelfCount', 'oracleSessionsCount',
+        'status', 'isPublic', 'ownerId', 'ownerName', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'handle', 'displayName', 'domain', 'kind', 'tier', 'isHomeverse', 'parentHomeverseHandle',
+        'squad', 'monetizationStage', 'region', 'city', 'lat', 'lng', 'bio',
+        'activeUsers', 'weaverWidgetsCount', 'booksShelfCount', 'oracleSessionsCount',
+        'status', 'isPublic', 'ownerId', 'ownerName', 'createdAt', 'updatedAt'
+      ]) &&
+      data.handle is string && data.handle.size() >= 2 && data.handle.size() <= 32 && data.handle.matches('^[a-z0-9\\-]+$') &&
+      data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+      data.domain is string && data.domain.size() >= 5 && data.domain.size() <= 64 && data.domain.matches('^[a-z0-9\\-]+\\.itsyouonline\\.com$') &&
+      data.kind is string && data.kind.size() <= 16 && data.kind in ['PERSON', 'AGENT', 'SYSTEM'] &&
+      data.tier is string && data.tier.size() <= 16 && data.tier in ['FREE', 'PAID', 'ENTERPRISE'] &&
+      data.isHomeverse is bool &&
+      data.parentHomeverseHandle is string && data.parentHomeverseHandle.size() <= 32 &&
+      (
+        data.parentHomeverseHandle == '' ||
+        (
+          data.isHomeverse == false &&
+          data.parentHomeverseHandle != data.handle &&
+          data.parentHomeverseHandle.size() >= 2 &&
+          data.parentHomeverseHandle.matches('^[a-z0-9\\-]+$')
+        )
+      ) &&
+      data.squad is string && data.squad.size() >= 2 && data.squad.size() <= 64 &&
+      data.monetizationStage is string && data.monetizationStage.size() <= 16 &&
+      data.monetizationStage in ['STAGE_0', 'STAGE_1', 'STAGE_2', 'STAGE_3', 'STAGE_4', 'STAGE_5', 'STAGE_6', 'STAGE_7'] &&
+      data.region is string && data.region.size() <= 32 &&
+      data.region in ['North America', 'Europe', 'Asia-Pacific', 'Latin America', 'Middle East & Africa'] &&
+      data.city is string && data.city.size() >= 2 && data.city.size() <= 64 &&
+      data.lat is number && data.lat >= -90 && data.lat <= 90 &&
+      data.lng is number && data.lng >= -180 && data.lng <= 180 &&
+      data.bio is string && data.bio.size() >= 4 && data.bio.size() <= 280 &&
+      data.activeUsers is number && data.activeUsers >= 0 && data.activeUsers <= 10000000 &&
+      data.weaverWidgetsCount is number && data.weaverWidgetsCount >= 0 && data.weaverWidgetsCount <= 100000 &&
+      data.booksShelfCount is number && data.booksShelfCount >= 0 && data.booksShelfCount <= 420 &&
+      data.oracleSessionsCount is number && data.oracleSessionsCount >= 0 && data.oracleSessionsCount <= 1000000 &&
+      data.status is string && data.status.size() <= 16 && data.status in ['active', 'archived'] &&
+      data.isPublic is bool &&
+      data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 80 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: CreatorMessage
+    function isValidMessage(data) {
+      return data.keys().hasAll([
+        'authorId', 'authorName', 'authorHandle', 'category', 'subject',
+        'body', 'creatorReply', 'upvotes', 'status', 'isPublic', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'authorId', 'authorName', 'authorHandle', 'category', 'subject',
+        'body', 'creatorReply', 'upvotes', 'status', 'isPublic', 'createdAt', 'updatedAt'
+      ]) &&
+      data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128 && data.authorId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80 &&
+      data.authorHandle is string && data.authorHandle.size() >= 2 && data.authorHandle.size() <= 32 && data.authorHandle.matches('^[a-z0-9\\-]+$') &&
+      data.category is string && data.category.size() <= 40 &&
+      data.category in [
+        'General Transmission',
+        'Architecture & Portals OS',
+        'Nexus Squads & Agents',
+        'Weaver & Sovereign Applets',
+        'Ecosystem Partnerships'
+      ] &&
+      data.subject is string && data.subject.size() >= 3 && data.subject.size() <= 120 &&
+      data.body is string && data.body.size() >= 5 && data.body.size() <= 1000 &&
+      data.creatorReply is string && data.creatorReply.size() >= 0 && data.creatorReply.size() <= 1000 &&
+      data.upvotes is number && data.upvotes >= 0 && data.upvotes <= 1000000 &&
+      data.status is string && data.status.size() <= 16 && data.status in ['open', 'resolved', 'archived'] &&
+      data.isPublic is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: ChatMessage
+    function isValidChatMessage(data) {
+      return data.keys().hasAll([
+        'senderId', 'senderName', 'senderHandle', 'senderRole', 'channel',
+        'text', 'recipientHandle', 'status', 'isPublic', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'senderId', 'senderName', 'senderHandle', 'senderRole', 'channel',
+        'text', 'recipientHandle', 'status', 'isPublic', 'createdAt', 'updatedAt'
+      ]) &&
+      data.senderId is string && data.senderId.size() >= 1 && data.senderId.size() <= 128 && data.senderId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 80 &&
+      data.senderHandle is string && data.senderHandle.size() >= 2 && data.senderHandle.size() <= 32 && data.senderHandle.matches('^[a-z0-9\\-]+$') &&
+      data.senderRole is string && data.senderRole.size() <= 16 && data.senderRole in ['Admin', 'Creator', 'User'] &&
+      data.channel is string && data.channel.size() <= 32 &&
+      data.channel in ['Global Creator Lounge', 'Portals OS Support', 'Nexus Squad Dispatch'] &&
+      data.text is string && data.text.size() >= 1 && data.text.size() <= 600 &&
+      data.recipientHandle is string && data.recipientHandle.size() >= 2 && data.recipientHandle.size() <= 32 && data.recipientHandle.matches('^[a-z0-9\\-]+$') &&
+      data.status is string && data.status.size() <= 16 && data.status in ['sent', 'archived'] &&
+      data.isPublic is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: UserRoleProfile
+    function isValidUserRoleProfile(data) {
+      return data.keys().hasAll([
+        'ownerId', 'displayName', 'primaryHandle', 'role',
+        'status', 'isPublic', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId', 'displayName', 'primaryHandle', 'role',
+        'status', 'isPublic', 'createdAt', 'updatedAt'
+      ]) &&
+      data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+      data.primaryHandle is string && data.primaryHandle.size() >= 2 && data.primaryHandle.size() <= 32 && data.primaryHandle.matches('^[a-z0-9\\-]+$') &&
+      data.role is string && data.role.size() <= 16 && data.role in ['Admin', 'Creator', 'User'] &&
+      data.status is string && data.status.size() <= 16 && data.status in ['active', 'suspended'] &&
+      data.isPublic is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: EcosystemNotification
+    function isValidNotification(data) {
+      return data.keys().hasAll([
+        'actorId', 'actorHandle', 'eventType', 'title', 'detail',
+        'region', 'status', 'isPublic', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'actorId', 'actorHandle', 'eventType', 'title', 'detail',
+        'region', 'status', 'isPublic', 'createdAt', 'updatedAt'
+      ]) &&
+      data.actorId is string && data.actorId.size() >= 1 && data.actorId.size() <= 128 && data.actorId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.actorHandle is string && data.actorHandle.size() >= 2 && data.actorHandle.size() <= 32 && data.actorHandle.matches('^[a-z0-9\\-]+$') &&
+      data.eventType is string && data.eventType.size() <= 24 && data.eventType in ['CLAIM', 'MESSAGE', 'MILESTONE', 'AGENT_DISPATCH'] &&
+      data.title is string && data.title.size() >= 3 && data.title.size() <= 120 &&
+      data.detail is string && data.detail.size() >= 3 && data.detail.size() <= 280 &&
+      data.region is string && data.region.size() >= 2 && data.region.size() <= 32 &&
+      data.status is string && data.status.size() <= 16 && data.status in ['live', 'archived'] &&
+      data.isPublic is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: PresenceSession
+    function isValidPresence(data) {
+      return data.keys().hasAll([
+        'ownerId', 'displayName', 'handle', 'activeEnvironment',
+        'deviceType', 'region', 'status', 'isPublic', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId', 'displayName', 'handle', 'activeEnvironment',
+        'deviceType', 'region', 'status', 'isPublic', 'createdAt', 'updatedAt'
+      ]) &&
+      data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+      data.handle is string && data.handle.size() >= 2 && data.handle.size() <= 32 && data.handle.matches('^[a-z0-9\\-]+$') &&
+      data.activeEnvironment is string && data.activeEnvironment.size() <= 32 &&
+      data.activeEnvironment in [
+        'Portals OS Desktop',
+        'Oracle Diagnostic',
+        'Weaver Studio',
+        'Books OS Vault',
+        'Club Youniverse',
+        'Public Front Lawn'
+      ] &&
+      data.deviceType is string && data.deviceType.size() <= 16 && data.deviceType in ['Terminal', 'Phone', 'Watch', 'Car'] &&
+      data.region is string && data.region.size() <= 32 &&
+      data.region in ['North America', 'Europe', 'Asia-Pacific', 'Latin America', 'Middle East & Africa'] &&
+      data.status is string && data.status.size() <= 16 && data.status in ['online', 'offline'] &&
+      data.isPublic is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: AdminRecord
+    function isValidAdmin(data) {
+      return data.keys().hasAll(['ownerId', 'grantedNote', 'status', 'createdAt', 'updatedAt']) &&
+      data.keys().hasOnly(['ownerId', 'grantedNote', 'status', 'createdAt', 'updatedAt']) &&
+      data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.grantedNote is string && data.grantedNote.size() >= 2 && data.grantedNote.size() <= 120 &&
+      data.status is string && data.status.size() <= 16 && data.status in ['active', 'revoked'] &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // Collection: /youniverses/{youniverseId}
+    match /youniverses/{youniverseId} {
+      allow get: if isSignedIn() && isValidId(youniverseId) && (existing().isPublic == true || existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().isPublic == true || existing().ownerId == request.auth.uid);
+
+      allow create: if isVerified() &&
+        isValidId(youniverseId) &&
+        isValidYouniverse(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().status == 'active' &&
+        (incoming().kind in ['PERSON', 'AGENT'] || isAdmin()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerified() &&
+        isValidId(youniverseId) &&
+        isValidYouniverse(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().handle == existing().handle &&
+        incoming().domain == existing().domain &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            existing().status != 'archived' &&
+            existing().ownerId == request.auth.uid &&
+            isCreatorRole() &&
+            incoming().kind == existing().kind &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName', 'tier', 'isHomeverse', 'parentHomeverseHandle',
+              'squad', 'monetizationStage', 'region', 'city',
+              'lat', 'lng', 'bio', 'activeUsers', 'weaverWidgetsCount',
+              'booksShelfCount', 'oracleSessionsCount', 'status', 'isPublic', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isVerified() && isValidId(youniverseId) && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // Collection: /messages/{messageId}
+    match /messages/{messageId} {
+      allow get: if isSignedIn() && isValidId(messageId) && (existing().isPublic == true || existing().authorId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().isPublic == true || existing().authorId == request.auth.uid);
+
+      allow create: if isVerified() &&
+        isValidId(messageId) &&
+        isValidMessage(incoming()) &&
+        incoming().authorId == request.auth.uid &&
+        incoming().status == 'open' &&
+        incoming().upvotes == 1 &&
+        (incoming().creatorReply == '' || isAdmin()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerified() &&
+        isValidId(messageId) &&
+        isValidMessage(incoming()) &&
+        incoming().authorId == existing().authorId &&
+        incoming().authorHandle == existing().authorHandle &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            existing().status != 'archived' &&
+            (
+              // Action 1: Author edits message content or resolves/archives thread
+              (
+                existing().authorId == request.auth.uid &&
+                incoming().creatorReply == existing().creatorReply &&
+                incoming().upvotes == existing().upvotes &&
+                incoming().diff(existing()).affectedKeys().hasOnly(['category', 'subject', 'body', 'status', 'isPublic', 'updatedAt'])
+              ) ||
+              // Action 2: Community member endorses/upvotes by +1
+              (
+                existing().isPublic == true &&
+                incoming().upvotes == existing().upvotes + 1 &&
+                incoming().diff(existing()).affectedKeys().hasOnly(['upvotes', 'updatedAt'])
+              )
+            )
+          )
+        );
+
+      allow delete: if isVerified() && isValidId(messageId) && (existing().authorId == request.auth.uid || isAdmin());
+    }
+
+    // Collection: /chat_messages/{chatMessageId}
+    match /chat_messages/{chatMessageId} {
+      allow get: if isSignedIn() && isValidId(chatMessageId) && (existing().isPublic == true || existing().senderId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().isPublic == true || existing().senderId == request.auth.uid);
+
+      allow create: if isVerified() &&
+        isValidId(chatMessageId) &&
+        isValidChatMessage(incoming()) &&
+        incoming().senderId == request.auth.uid &&
+        incoming().status == 'sent' &&
+        (
+          incoming().senderRole == 'User' ||
+          (incoming().senderRole == 'Creator' && isCreatorRole()) ||
+          (incoming().senderRole == 'Admin' && isAdmin())
+        ) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerified() &&
+        isValidId(chatMessageId) &&
+        isValidChatMessage(incoming()) &&
+        incoming().senderId == existing().senderId &&
+        incoming().senderHandle == existing().senderHandle &&
+        incoming().senderRole == existing().senderRole &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            existing().status != 'archived' &&
+            existing().senderId == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['text', 'status', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isVerified() && isValidId(chatMessageId) && (existing().senderId == request.auth.uid || isAdmin());
+    }
+
+    // Collection: /user_roles/{userId}
+    match /user_roles/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (existing().isPublic == true || userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().isPublic == true || existing().ownerId == request.auth.uid);
+
+      allow create: if isVerified() &&
+        isValidId(userId) &&
+        isValidUserRoleProfile(incoming()) &&
+        incoming().ownerId == userId &&
+        incoming().status == 'active' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            userId == request.auth.uid &&
+            (
+              incoming().role == 'User' ||
+              (
+                incoming().role == 'Creator' &&
+                exists(/databases/$(database)/documents/youniverses/$('ynv_' + incoming().primaryHandle)) &&
+                get(/databases/$(database)/documents/youniverses/$('ynv_' + incoming().primaryHandle)).data.ownerId == request.auth.uid
+              )
+            )
+          )
+        );
+
+      allow update: if isVerified() &&
+        isValidId(userId) &&
+        isValidUserRoleProfile(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          // Tier 1: Admin can assign/modify role and status
+          (
+            isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'primaryHandle', 'role', 'status', 'isPublic', 'updatedAt'])
+          ) ||
+          // Tier 2: Owner updates display metadata without changing role or status
+          (
+            existing().status != 'suspended' &&
+            userId == request.auth.uid &&
+            incoming().role == existing().role &&
+            incoming().status == existing().status &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'primaryHandle', 'isPublic', 'updatedAt'])
+          ) ||
+          // Tier 3: Owner elevates from User to Creator upon verified ownership of primaryHandle Youniverse
+          (
+            existing().status != 'suspended' &&
+            userId == request.auth.uid &&
+            existing().role == 'User' &&
+            incoming().role == 'Creator' &&
+            incoming().status == existing().status &&
+            exists(/databases/$(database)/documents/youniverses/$('ynv_' + incoming().primaryHandle)) &&
+            get(/databases/$(database)/documents/youniverses/$('ynv_' + incoming().primaryHandle)).data.ownerId == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['primaryHandle', 'role', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    // Collection: /notifications/{notificationId}
+    match /notifications/{notificationId} {
+      allow get: if isSignedIn() && isValidId(notificationId) && (existing().isPublic == true || existing().actorId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().isPublic == true || existing().actorId == request.auth.uid);
+
+      allow create: if isVerified() &&
+        isValidId(notificationId) &&
+        isValidNotification(incoming()) &&
+        incoming().actorId == request.auth.uid &&
+        incoming().status == 'live' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerified() &&
+        isValidId(notificationId) &&
+        isValidNotification(incoming()) &&
+        incoming().actorId == existing().actorId &&
+        incoming().actorHandle == existing().actorHandle &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            existing().status != 'archived' &&
+            existing().actorId == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isVerified() && isValidId(notificationId) && (existing().actorId == request.auth.uid || isAdmin());
+    }
+
+    // Collection: /presence/{sessionId}
+    match /presence/{sessionId} {
+      allow get: if isSignedIn() && isValidId(sessionId) && (existing().isPublic == true || existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().isPublic == true || existing().ownerId == request.auth.uid);
+
+      allow create: if isVerified() &&
+        isValidId(sessionId) &&
+        sessionId == request.auth.uid &&
+        isValidPresence(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerified() &&
+        isValidId(sessionId) &&
+        sessionId == request.auth.uid &&
+        isValidPresence(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            existing().ownerId == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName', 'handle', 'activeEnvironment', 'deviceType', 'region', 'status', 'isPublic', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isVerified() && isValidId(sessionId) && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // Collection: /admins/{adminId}
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && (adminId == request.auth.uid || isAdmin());
+      allow list: if isAdmin() && existing().status in ['active', 'revoked'];
+
+      allow create: if isAdmin() &&
+        isValidId(adminId) &&
+        isValidAdmin(incoming()) &&
+        incoming().ownerId == adminId &&
+        incoming().status == 'active' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isAdmin() &&
+        isValidId(adminId) &&
+        isValidAdmin(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['grantedNote', 'status', 'updatedAt']);
+
+      allow delete: if isAdmin() && isValidId(adminId);
+    }
+  }
+}

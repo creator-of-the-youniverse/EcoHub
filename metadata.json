@@ -1,0 +1,6 @@
+{
+  "name": "Creator of the Youniverse — Sovereign Ecosystem Hub",
+  "description": "Central analytics command center, live geographic Youniverse claim telemetry, sovereign realm directory, and community message board for itsyouonline.com.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

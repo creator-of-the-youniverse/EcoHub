@@ -1,0 +1,644 @@
+{
+  "entities": {
+    "Youniverse": {
+      "title": "Youniverse",
+      "description": "A sovereign personal or agent internet environment at handle.itsyouonline.com.",
+      "type": "object",
+      "properties": {
+        "handle": {
+          "type": "string",
+          "description": "Unique @ handle without the @ prefix.",
+          "minLength": 2,
+          "maxLength": 32,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display title of the Youniverse realm.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "domain": {
+          "type": "string",
+          "description": "Canonical subdomain on itsyouonline.com.",
+          "minLength": 5,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9\\-]+\\.itsyouonline\\.com$"
+        },
+        "kind": {
+          "type": "string",
+          "description": "Identity classification of the Youniverse.",
+          "enum": ["PERSON", "AGENT", "SYSTEM"],
+          "maxLength": 16
+        },
+        "tier": {
+          "type": "string",
+          "description": "Subscription tier of the sovereign node.",
+          "enum": ["FREE", "PAID", "ENTERPRISE"],
+          "maxLength": 16
+        },
+        "isHomeverse": {
+          "type": "boolean",
+          "description": "True if this is the person's free initial Homeverse hub (main tracking node); false if a purchased satellite subdomain Youniverse or system node."
+        },
+        "parentHomeverseHandle": {
+          "type": "string",
+          "description": "Handle of the owner's primary Homeverse hub tracking this purchased satellite subdomain Youniverse (empty string for Homeverses or root nodes).",
+          "minLength": 0,
+          "maxLength": 32,
+          "pattern": "^([a-z0-9\\-]{2,32})?$"
+        },
+        "squad": {
+          "type": "string",
+          "description": "Primary Nexus PPSA squad alignment.",
+          "minLength": 2,
+          "maxLength": 64
+        },
+        "monetizationStage": {
+          "type": "string",
+          "description": "Current stage in the $0 to Exit monetization engine.",
+          "enum": ["STAGE_0", "STAGE_1", "STAGE_2", "STAGE_3", "STAGE_4", "STAGE_5", "STAGE_6", "STAGE_7"],
+          "maxLength": 16
+        },
+        "region": {
+          "type": "string",
+          "description": "Geographic macro-region of the sovereign node.",
+          "enum": ["North America", "Europe", "Asia-Pacific", "Latin America", "Middle East & Africa"],
+          "maxLength": 32
+        },
+        "city": {
+          "type": "string",
+          "description": "Primary city or hub location.",
+          "minLength": 2,
+          "maxLength": 64
+        },
+        "lat": {
+          "type": "number",
+          "description": "Latitude coordinate from -90 to 90."
+        },
+        "lng": {
+          "type": "number",
+          "description": "Longitude coordinate from -180 to 180."
+        },
+        "bio": {
+          "type": "string",
+          "description": "Public Front Lawn manifesto or realm summary.",
+          "minLength": 4,
+          "maxLength": 280
+        },
+        "activeUsers": {
+          "type": "number",
+          "description": "Real-time concurrent visitors and active agents in this Youniverse."
+        },
+        "weaverWidgetsCount": {
+          "type": "number",
+          "description": "Count of published Weaver sovereign applets."
+        },
+        "booksShelfCount": {
+          "type": "number",
+          "description": "Count of longitudinal shelves archived in Books OS."
+        },
+        "oracleSessionsCount": {
+          "type": "number",
+          "description": "Count of Tourniquet Protocol diagnostic sessions completed."
+        },
+        "status": {
+          "type": "string",
+          "description": "Lifecycle state of the Youniverse.",
+          "enum": ["active", "archived"],
+          "maxLength": 16
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Whether this Youniverse Front Lawn is publicly listed in the directory."
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the sovereign owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerName": {
+          "type": "string",
+          "description": "Public display name of the owner.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of initial handle claim."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest state mutation."
+        }
+      },
+      "required": [
+        "handle",
+        "displayName",
+        "domain",
+        "kind",
+        "tier",
+        "isHomeverse",
+        "parentHomeverseHandle",
+        "squad",
+        "monetizationStage",
+        "region",
+        "city",
+        "lat",
+        "lng",
+        "bio",
+        "activeUsers",
+        "weaverWidgetsCount",
+        "booksShelfCount",
+        "oracleSessionsCount",
+        "status",
+        "isPublic",
+        "ownerId",
+        "ownerName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CreatorMessage": {
+      "title": "CreatorMessage",
+      "description": "A public message board transmission addressed to the Creator of the Youniverse.",
+      "type": "object",
+      "properties": {
+        "authorId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the message author.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "description": "Display name of the sender.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "authorHandle": {
+          "type": "string",
+          "description": "The @ handle of the sender's Youniverse.",
+          "minLength": 2,
+          "maxLength": 32,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "category": {
+          "type": "string",
+          "description": "Topic channel for the message.",
+          "enum": [
+            "General Transmission",
+            "Architecture & Portals OS",
+            "Nexus Squads & Agents",
+            "Weaver & Sovereign Applets",
+            "Ecosystem Partnerships"
+          ],
+          "maxLength": 40
+        },
+        "subject": {
+          "type": "string",
+          "description": "Concise subject line of the transmission.",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "body": {
+          "type": "string",
+          "description": "Full message content.",
+          "minLength": 5,
+          "maxLength": 1000
+        },
+        "creatorReply": {
+          "type": "string",
+          "description": "Official response from the Creator of the Youniverse.",
+          "minLength": 0,
+          "maxLength": 1000
+        },
+        "upvotes": {
+          "type": "number",
+          "description": "Community endorsement counter."
+        },
+        "status": {
+          "type": "string",
+          "description": "Workflow state of the message.",
+          "enum": ["open", "resolved", "archived"],
+          "maxLength": 16
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Whether the message is visible on the public board."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when posted."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": [
+        "authorId",
+        "authorName",
+        "authorHandle",
+        "category",
+        "subject",
+        "body",
+        "creatorReply",
+        "upvotes",
+        "status",
+        "isPublic",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Instant real-time chat message between users and the Creator of the Youniverse.",
+      "type": "object",
+      "properties": {
+        "senderId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the chat sender.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderName": {
+          "type": "string",
+          "description": "Public display name of the sender.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "senderHandle": {
+          "type": "string",
+          "description": "The @ handle of the sender.",
+          "minLength": 2,
+          "maxLength": 32,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "senderRole": {
+          "type": "string",
+          "description": "Verified RBAC role of the sender.",
+          "enum": ["Admin", "Creator", "User"],
+          "maxLength": 16
+        },
+        "channel": {
+          "type": "string",
+          "description": "Real-time chat room channel.",
+          "enum": ["Global Creator Lounge", "Portals OS Support", "Nexus Squad Dispatch"],
+          "maxLength": 32
+        },
+        "text": {
+          "type": "string",
+          "description": "Instant chat message text.",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "recipientHandle": {
+          "type": "string",
+          "description": "Target @handle (defaults to creator).",
+          "minLength": 2,
+          "maxLength": 32,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "status": {
+          "type": "string",
+          "description": "Lifecycle state of the chat message.",
+          "enum": ["sent", "archived"],
+          "maxLength": 16
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Whether the chat message is visible in the public channel."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of message send."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of message update."
+        }
+      },
+      "required": [
+        "senderId",
+        "senderName",
+        "senderHandle",
+        "senderRole",
+        "channel",
+        "text",
+        "recipientHandle",
+        "status",
+        "isPublic",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserRoleProfile": {
+      "title": "UserRoleProfile",
+      "description": "Role-Based Access Control (RBAC) profile defining Admin, Creator, and User permissions.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Public display name of the user.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "primaryHandle": {
+          "type": "string",
+          "description": "Primary @handle associated with the user.",
+          "minLength": 2,
+          "maxLength": 32,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "description": "Assigned RBAC role.",
+          "enum": ["Admin", "Creator", "User"],
+          "maxLength": 16
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the role assignment.",
+          "enum": ["active", "suspended"],
+          "maxLength": 16
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Whether role badge is publicly visible in the directory and chat."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of initial registration."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest role mutation."
+        }
+      },
+      "required": [
+        "ownerId",
+        "displayName",
+        "primaryHandle",
+        "role",
+        "status",
+        "isPublic",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "EcosystemNotification": {
+      "title": "EcosystemNotification",
+      "description": "Real-time community engagement and handle claim alert broadcast across creatoroftheyouniverse.itsyouonline.com.",
+      "type": "object",
+      "properties": {
+        "actorId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user who triggered the event.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorHandle": {
+          "type": "string",
+          "description": "The @ handle associated with the event.",
+          "minLength": 2,
+          "maxLength": 32,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "eventType": {
+          "type": "string",
+          "description": "Classification of the real-time alert.",
+          "enum": ["CLAIM", "MESSAGE", "MILESTONE", "AGENT_DISPATCH"],
+          "maxLength": 24
+        },
+        "title": {
+          "type": "string",
+          "description": "Short headline of the notification.",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "detail": {
+          "type": "string",
+          "description": "Contextual description of the ecosystem event.",
+          "minLength": 3,
+          "maxLength": 280
+        },
+        "region": {
+          "type": "string",
+          "description": "Geographic region where the event originated.",
+          "minLength": 2,
+          "maxLength": 32
+        },
+        "status": {
+          "type": "string",
+          "description": "Lifecycle state of the notification.",
+          "enum": ["live", "archived"],
+          "maxLength": 16
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Whether the notification is broadcast to the public feed."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of event creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest update."
+        }
+      },
+      "required": [
+        "actorId",
+        "actorHandle",
+        "eventType",
+        "title",
+        "detail",
+        "region",
+        "status",
+        "isPublic",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PresenceSession": {
+      "title": "PresenceSession",
+      "description": "Real-time user and device session telemetry across Portals OS and the Youniverse.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the active user.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Public display name of the active user.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "handle": {
+          "type": "string",
+          "description": "Active @ handle in the ecosystem.",
+          "minLength": 2,
+          "maxLength": 32,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "activeEnvironment": {
+          "type": "string",
+          "description": "Current Portals OS module or realm mode.",
+          "enum": [
+            "Portals OS Desktop",
+            "Oracle Diagnostic",
+            "Weaver Studio",
+            "Books OS Vault",
+            "Club Youniverse",
+            "Public Front Lawn"
+          ],
+          "maxLength": 32
+        },
+        "deviceType": {
+          "type": "string",
+          "description": "NFC Trust device class.",
+          "enum": ["Terminal", "Phone", "Watch", "Car"],
+          "maxLength": 16
+        },
+        "region": {
+          "type": "string",
+          "description": "Geographic region of the active session.",
+          "enum": ["North America", "Europe", "Asia-Pacific", "Latin America", "Middle East & Africa"],
+          "maxLength": 32
+        },
+        "status": {
+          "type": "string",
+          "description": "Session state.",
+          "enum": ["online", "offline"],
+          "maxLength": 16
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Whether session telemetry is shared with the ecosystem radar."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of initial session start."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest heartbeat."
+        }
+      },
+      "required": [
+        "ownerId",
+        "displayName",
+        "handle",
+        "activeEnvironment",
+        "deviceType",
+        "region",
+        "status",
+        "isPublic",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator registry document for RBAC verification.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the administrator.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "grantedNote": {
+          "type": "string",
+          "description": "Audit note for administrator privilege.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the admin grant.",
+          "enum": ["active", "revoked"],
+          "maxLength": 16
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of update."
+        }
+      },
+      "required": [
+        "ownerId",
+        "grantedNote",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/youniverses/{youniverseId}": {
+      "schema": { "$ref": "#/entities/Youniverse" },
+      "description": "Registry of all claimed sovereign Youniverses across itsyouonline.com."
+    },
+    "/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/CreatorMessage" },
+      "description": "Public message board transmissions to the Creator of the Youniverse."
+    },
+    "/chat_messages/{chatMessageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Real-time live chat stream between users and the Creator of the Youniverse."
+    },
+    "/user_roles/{userId}": {
+      "schema": { "$ref": "#/entities/UserRoleProfile" },
+      "description": "Role-Based Access Control (RBAC) registry assigning Admin, Creator, or User roles."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/EcosystemNotification" },
+      "description": "Real-time notifications for claims, milestones, and community activity."
+    },
+    "/presence/{sessionId}": {
+      "schema": { "$ref": "#/entities/PresenceSession" },
+      "description": "Live user and device presence across the Youniverse ecosystem."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted administrator lookup table."
+    }
+  }
+}
